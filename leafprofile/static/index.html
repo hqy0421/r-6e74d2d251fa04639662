@@ -11,9 +11,14 @@
 <header class="mast">
   <div class="shell header">
     <div><p class="collection">自然展馆 · 形态标本室</p><h1>叶形辨识台</h1></div>
-    <div id="ref-count" class="count"></div>
+    <div class="mast-side">
+      <div id="ref-count" class="count"></div>
+      <nav class="mast-nav" aria-label="工作台导航">
+        <a href="/calibration.html">拒识校准</a>
+        <a href="/measurement/index.html">展签测量台</a>
+      </nav>
+    </div>
   </div>
-  <a href="/measurement/index.html">展签测量台</a>
   </header>
 <main class="shell">
   <p id="status" role="status" aria-live="polite">正在读取展馆标本库…</p>
@@ -46,6 +51,7 @@
     <section class="panel result" aria-labelledby="result-title">
       <div class="panel-heading"><h2 id="result-title">判读与依据</h2><button id="rerun" disabled>用当前库重判</button></div>
       <div id="outcome" class="outcome">选择试片或绘制一张叶片，提交后查看判读。</div>
+      <p id="rule-line" class="rule-line" hidden></p>
       <div id="history" hidden>
         <label for="verdict-list">判读记录</label><select id="verdict-list"></select>
       </div>

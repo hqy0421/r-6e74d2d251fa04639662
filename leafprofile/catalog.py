@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
+from uuid import uuid4
 
 from .matcher import Reference
 from .samples import references
@@ -24,6 +25,16 @@ CREATE TABLE IF NOT EXISTS verdicts (
     created_at TEXT NOT NULL, result TEXT NOT NULL, reference_ids TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS verdicts_case ON verdicts(case_id);
+CREATE TABLE IF NOT EXISTS threshold_policies (
+    id TEXT PRIMARY KEY,
+    version INTEGER NOT NULL UNIQUE,
+    distance REAL NOT NULL,
+    gap REAL NOT NULL,
+    source TEXT NOT NULL CHECK(source IN ('suggested', 'custom')),
+    summary TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -103,3 +114,39 @@ class Store:
                            (case["id"], case["title"], encode(case["sketch"]), now()))
             db.execute("INSERT INTO verdicts VALUES (?, ?, ?, ?, ?)",
                        (verdict_id, case["id"], now(), encode(result), encode(reference_ids)))
+
+    def active_policy(self):
+        """The enabled threshold policy, or None for the built-in factory rule."""
+        with self.connection() as db:
+            row = db.execute(
+                "SELECT * FROM threshold_policies WHERE active = 1 ORDER BY version DESC LIMIT 1"
+            ).fetchone()
+            return dict(row) if row is not None else None
+
+    def policies(self):
+        with self.connection() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT id, version, distance, gap, source, created_at, active "
+                "FROM threshold_policies ORDER BY version DESC"
+            )]
+
+    def adopt_policy(self, distance, gap, source, summary):
+        """Activate a new versioned threshold pair; previous versions stay archived."""
+        policy_id = uuid4().hex
+        created = now()
+        with self.connection() as db:
+            db.execute("UPDATE threshold_policies SET active = 0 WHERE active = 1")
+            version = db.execute(
+                "SELECT COALESCE(MAX(version), 0) AS next FROM threshold_policies"
+            ).fetchone()["next"] + 1
+            db.execute(
+                "INSERT INTO threshold_policies "
+                "(id, version, distance, gap, source, summary, created_at, active) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
+                (policy_id, version, distance, gap, source, encode(summary or {}), created),
+            )
+            row = db.execute(
+                "SELECT id, version, distance, gap, source, summary, created_at, active "
+                "FROM threshold_policies WHERE id = ?", (policy_id,)
+            ).fetchone()
+        return dict(row)

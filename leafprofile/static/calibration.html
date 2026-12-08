@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拒识校准 · 叶形辨识台</title>
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/calibration.css">
+  <script src="/calibration.js" defer></script>
+</head>
+<body>
+<header class="mast">
+  <div class="shell header calib-head">
+    <div>
+      <p class="collection">自然展馆 · 形态标本室</p>
+      <h1>拒识校准 · 按原标本系列隔开</h1>
+    </div>
+    <nav class="mast-nav" aria-label="工作台导航">
+      <a href="/">馆内判读</a>
+      <a href="/measurement/index.html">展签测量台</a>
+    </nav>
+  </div>
+</header>
+<main class="shell calib-main">
+  <p id="calib-status" role="status" aria-live="polite">正在运行按原标本系列隔开的校准…</p>
+
+  <section class="panel" aria-labelledby="decision-title">
+    <div class="panel-heading">
+      <h2 id="decision-title">先看原有距离、并列结果与建议阈值，再决定是否采用</h2>
+      <button id="rerun-calib" type="button">重新计算</button>
+    </div>
+    <div id="current-rule-card" class="rule-card" aria-live="polite"></div>
+    <div id="suggestion-card" class="suggestion-card">
+      <div class="suggestion-inputs">
+        <label for="suggest-distance">建议距离上限
+          <input id="suggest-distance" type="number" min="0.001" max="1" step="0.001" inputmode="decimal">
+        </label>
+        <label for="suggest-gap">建议并列分差下限
+          <input id="suggest-gap" type="number" min="0" max="1" step="0.001" inputmode="decimal">
+        </label>
+      </div>
+      <p id="suggest-rationale" class="rationale"></p>
+      <div class="adopt-bar">
+        <button id="adopt-suggested" class="primary" type="button">采用建议阈值</button>
+        <button id="adopt-custom" type="button">采用填写值</button>
+        <span class="caption">校准只生成建议；只有点击采用后才会用于之后的新判读。已经归档的判读永远显示它当时使用的规则。</span>
+      </div>
+    </div>
+    <details class="policy-history">
+      <summary>阈值版本历史</summary>
+      <div id="policy-history" class="policy-history-body"></div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="summary-title">
+    <div class="panel-heading"><h2 id="summary-title">校准统计（同系列图已逐次排除）</h2></div>
+    <div id="calib-summary" class="stat-grid"></div>
+    <p id="protocol-note" class="caption"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="series-title">
+    <div class="panel-heading"><h2 id="series-title">原标本系列与排除范围</h2></div>
+    <div id="series-list" class="series-list"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="items-title">
+    <div class="panel-heading">
+      <h2 id="items-title">逐条试识结果</h2>
+      <label class="check-filter"><input type="checkbox" id="only-ties"> 只看并列或边界行</label>
+    </div>
+    <div id="calib-items" class="item-list"></div>
+  </section>
+
+  <footer>虚构标本与合成描图 · 距离越小形态越接近；校准口径：每次试识排除同一原标本系列的全部拓描，排空本类的行按库外试片统计。</footer>
+</main>
+</body>
+</html>

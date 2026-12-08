@@ -10,6 +10,7 @@ import re
 from urllib.parse import urlsplit
 
 from .catalog import Store
+from .calibration import CalibrationError
 from .desk import Desk, DeskError
 from .geometry import DrawingError
 from .measure.routes import matches, run_route
@@ -18,7 +19,11 @@ from .measure.worksheet import Worksheets
 
 
 STATIC = Path(__file__).with_name("static")
-PAGES = {"/": "index.html", "/desk.js": "desk.js", "/desk.css": "desk.css"}
+PAGES = {
+    "/": "index.html", "/desk.js": "desk.js", "/desk.css": "desk.css",
+    "/calibration.html": "calibration.html",
+    "/calibration.js": "calibration.js", "/calibration.css": "calibration.css",
+}
 for name in ["index.html", "measure.css", "desk.js", "ui.js", "pictures.js", "archive.js", "envelope.js", "overlay.js", "caliper.js", "draw.js"]:
     PAGES["/measurement/" + name] = "measurement/" + name
 CASE_PATH = re.compile(r"/api/cases/([0-9a-f]{32})(?:/(rerun|enroll))?")
@@ -81,6 +86,13 @@ def handler_for(desk):
                 if path == "/api/bootstrap" and method == "GET":
                     self.json_response(desk.bootstrap())
                     return
+                if path == "/api/calibration" and method == "GET":
+                    self.json_response(desk.calibration_report())
+                    return
+                if path == "/api/calibration/adopt" and method == "POST":
+                    body = self.read_object()
+                    self.json_response(desk.adopt_thresholds(body))
+                    return
                 if path == "/api/cases" and method == "POST":
                     body = self.read_object()
                     self.json_response(desk.submit(body.get("sketch"), body.get("title")), HTTPStatus.CREATED)
@@ -98,7 +110,7 @@ def handler_for(desk):
                         self.json_response(result)
                         return
                 raise DeskError("找不到该操作。", 404)
-            except (DeskError, MeasurementError) as exc:
+            except (DeskError, CalibrationError, MeasurementError) as exc:
                 self.json_response({"error": str(exc)}, exc.status)
             except DrawingError as exc:
                 self.json_response({"error": str(exc)}, 422)

@@ -150,6 +150,19 @@ function showVerdict(id) {
 
 function fmt(value) { return value == null ? "—" : value.toFixed(3); }
 
+function ruleText(result) {
+  const thresholds = result.thresholds || {};
+  const rule = result.rule || null;
+  const version = rule?.version ?? 0;
+  const edition = !rule || rule.source === "factory"
+    ? "出厂规则 v0"
+    : `阈值版本 v${version}（${rule.source === "suggested" ? "采用校准建议" : "自定义采用"}）`;
+  const tag = rule?.id ? ` · 归档版本号 ${rule.id.slice(0, 8)}` : "";
+  return `本条判读使用的规则 · ${result.model || "profile-v1"} · ${edition}${tag}` +
+    ` · 距离上限 ${fmt(thresholds.distance)} · 并列分差下限 ${fmt(thresholds.gap)}` +
+    "。阈值后来更新时，这里仍显示本判读归档时使用的规则。";
+}
+
 function evidenceLabel(name, part) {
   if (!part.used) return labels[name] + " · 至少一图未记录";
   let metrics;
@@ -167,6 +180,14 @@ function renderResults() {
   outcome.textContent = !result ? "选择试片或绘制一张叶片，提交后查看判读。" :
     (result.suggested ? "候选建议 · " + data.taxa[result.suggested] : messages[result.state]) +
     " ｜ 分差 " + fmt(result.gap) + " ｜ 参照 " + activeVerdict.reference_ids.length + " 张";
+  const ruleLine = el("rule-line");
+  if (result) {
+    ruleLine.hidden = false;
+    ruleLine.textContent = ruleText(result);
+  } else {
+    ruleLine.hidden = true;
+    ruleLine.textContent = "";
+  }
   el("history").hidden = !result;
   el("enroll").hidden = !activeCase;
   el("add-ref").textContent = activeCase?.enrolled ? "已补录 · " + data.taxa[activeCase.enrolled.taxon] : "补录";

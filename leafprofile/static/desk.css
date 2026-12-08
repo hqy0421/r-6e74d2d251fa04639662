@@ -13,6 +13,15 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 650; }
 h2 { font-size: 1.2rem; }
 h3 { font-size: .96rem; }
 .count { align-self: flex-end; color: #d7e6d1; border-bottom: 1px solid #728f77; padding: 0 0 5px; }
+.mast-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.mast-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mast-nav a {
+  color: #d7e6d1; text-decoration: none; font-size: .88rem;
+  border: 1px solid #728f77; border-radius: 999px; padding: .38em .9em;
+  background: rgba(255, 255, 255, .04);
+}
+.mast-nav a:hover { background: rgba(255, 255, 255, .14); border-color: #b8cdb8; }
+.rule-line { margin: 10px 2px 0; font-size: .8rem; line-height: 1.6; color: var(--quiet); }
 #status { min-height: 1.4em; margin: 17px 0 12px; color: var(--quiet); }
 #status[data-error="true"] { color: #a02d25; }
 .workbench { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); align-items: start; gap: 18px; }
