@@ -1,0 +1,353 @@
+:root {
+  background: #edf0e8;
+  color: #293a31;
+  font: 16px/1.52 system-ui,sans-serif;
+  --paper: #fffefb;
+  --green: #2f574a;
+  --subtle: #586c62;
+  --line: #bacac0;
+  --warn: #943f34;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+h1,h2,h3,p,figure {
+  margin: 0 0 .65rem;
+}
+h1 {
+  font-size: 1.43rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.06rem;
+}
+a {
+  color: var(--green);
+}
+.shell {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(.8rem,4vw,3rem);
+}
+.top {
+  background: #243c33;
+  color: #e8f6ec;
+}
+.top .shell {
+  min-height: 3.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  align-items: center;
+}
+.top a {
+  color: #d9eadf;
+  font-weight: 680;
+  text-underline-offset: .15rem;
+}
+.top .back {
+  margin-left: auto;
+}
+#notice {
+  min-height: 1.5rem;
+  margin: .65rem 0;
+}
+#notice.bad {
+  color: var(--warn);
+  font-weight: 680;
+}
+.surface {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  margin-bottom: .92rem;
+  padding: clamp(.72rem,2vw,1.2rem);
+}
+.head,.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem .62rem;
+  align-items: end;
+  margin-bottom: .55rem;
+}
+.head {
+  justify-content: space-between;
+  align-items: baseline;
+}
+.head > :is(h1,h2,h3,p) {
+  margin: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .72rem;
+}
+fieldset,.subpanel {
+  background: #f6f8f1;
+  border: 1px solid var(--line);
+  border-radius: .33rem;
+  padding: .66rem .75rem;
+  min-width: 0;
+  margin: .6rem 0;
+}
+legend {
+  font-weight: 670;
+}
+label {
+  display: block;
+  color: var(--subtle);
+  font-weight: 640;
+}
+label :is(input,select,textarea) {
+  display: block;
+  margin-top: .18rem;
+}
+label.check input {
+  display: inline-block;
+  min-height: 0;
+  margin: 0 .22rem 0 0;
+}
+fieldset label {
+  margin-bottom: .32rem;
+}
+input,select,textarea,button {
+  font: inherit;
+  background: white;
+  color: inherit;
+  min-height: 2.28rem;
+  border: 1px solid #94aa9e;
+  border-radius: .3rem;
+  padding: .25rem .58rem;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+button {
+  font-weight: 670;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: #e7f0e6;
+}
+button:disabled {
+  color: #63786e;
+  cursor: default;
+}
+button:is(.primary,[aria-pressed=true],[aria-current="page"]) {
+  background: var(--green);
+  color: white;
+}
+button:is(.primary,[aria-pressed=true],[aria-current="page"]):hover:not(:disabled) {
+  background: #1d4639;
+}
+:focus-visible {
+  outline: .15rem solid #a56626;
+  outline-offset: .17rem;
+}
+#views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .34rem;
+}
+#views button {
+  border-radius: .35rem .35rem 0 0;
+  border-bottom: 0;
+}
+.pane {
+  border-radius: 0 .38rem .38rem .38rem;
+}
+.hint {
+  color: var(--subtle);
+}
+.drawing {
+  width: 100%;
+  height: clamp(10rem,18vw,14rem);
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: #f2f6ee;
+}
+.drawing path,.drawing line,.drawing polyline,.drawing polygon {
+  vector-effect: non-scaling-stroke;
+}
+.drawing-edge {
+  fill: #dfecdc;
+  stroke: #4c735f;
+  stroke-width: 1.6;
+}
+.base-axis {
+  stroke: #637a9b;
+  stroke-width: 1.3;
+  stroke-dasharray: 5 3;
+}
+.vein {
+  stroke: #8a9170;
+  fill: none;
+  stroke-width: 1.15;
+}
+.station-line {
+  stroke: #667c74;
+  stroke-width: 1.1;
+}
+.station-selected {
+  stroke: #aa592d;
+  stroke-width: 2.5;
+}
+.station-secondary {
+  stroke: #396286;
+  stroke-width: 2.5;
+}
+figcaption {
+  font-weight: 680;
+}
+.properties {
+  display: grid;
+  grid-template-columns: minmax(8rem,11rem) 1fr;
+  gap: .2rem .6rem;
+}
+dd {
+  margin: 0;
+}
+dt {
+  color: var(--subtle);
+}
+.table-box {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: .33rem;
+  margin-bottom: .6rem;
+}
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+td,th {
+  vertical-align: top;
+  border-bottom: 1px solid #dce7e0;
+  padding: .4rem .55rem;
+}
+thead th {
+  background: #ebf3e9;
+}
+table button {
+  min-height: 1.8rem;
+  padding: .14rem .42rem;
+}
+tr:last-child :is(td,th) {
+  border-bottom: 0;
+}
+.curve {
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  background: #f1f6ef;
+  border: 1px solid var(--line);
+  display: block;
+}
+.curve text {
+  fill: #334940;
+  font-size: 11px;
+}
+.curve path,
+.curve line,
+.curve polyline {
+  vector-effect: non-scaling-stroke;
+}
+.axis-grid {
+  stroke: #c3d3ca;
+}
+.trace-first {
+  fill: none;
+  stroke: #2a7056;
+  stroke-width: 2.4;
+}
+.trace-second {
+  fill: none;
+  stroke: #a75b40;
+  stroke-width: 2.4;
+}
+#store-sheet {
+  margin-top: .7rem;
+  border-top: 1px solid var(--line);
+  padding-top: .65rem;
+}
+#store-sheet label,
+#record-note label {
+  margin-bottom: .42rem;
+}
+#sheet-notes article {
+  border-left: .19rem solid #9db9ad;
+  margin-bottom: .62rem;
+  padding-left: .6rem;
+}
+#sheet-notes article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.downloads a {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .4rem .54rem;
+  font-weight: 650;
+}
+@media(max-width:47rem) {
+  .pair {
+    grid-template-columns: minmax(0,1fr);
+  }
+  td,th {
+    padding-inline: .46rem;
+  }
+}
+@media (forced-colors:active) {
+  button[aria-current="page"],button[aria-pressed=true] {
+    border: 2px solid Highlight;
+  }
+  .drawing {
+    border-color: GrayText;
+  }
+}
+
+
+.overlay-svg {
+  display: block;
+  width: 100%;
+  max-width: 53rem;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: .33rem;
+}
+#overlay-explanation {
+  margin-top: .5rem;
+  color: var(--subtle);
+}
+#compare-intervals figcaption {
+  margin-bottom: .4rem;
+}
+
+#caliper {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .65rem;
+}
+#caliper summary {
+  cursor: pointer;
+  font-weight: 680;
+  margin-bottom: .55rem;
+}
+#caliper select {
+  max-width: min(30vw, 17rem);
+}
+#caliper-picture {
+  cursor: crosshair;
+}

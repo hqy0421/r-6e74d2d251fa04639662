@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>叶形辨识台 · 展签测量</title>
+  <link rel="stylesheet" href="/measurement/measure.css">
+  <script type="module" src="/measurement/desk.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <a href="/">叶形辨识台</a>
+      <strong>展签测量</strong>
+      <a href="/" class="back">回馆内判读</a>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="notice" role="status"></p>
+    <section class="surface" aria-labelledby="main-title">
+      <div class="head">
+        <h1 id="main-title">选择原始描图</h1>
+        <button type="button" id="reload-sources">重读描图清单</button>
+      </div>
+      <form id="query">
+        <div class="pair">
+          <fieldset id="first-source">
+            <legend>左图</legend>
+            <label>类型
+              <select name="first_kind">
+                <option value="trial">合成试片</option><option value="case">观察稿</option>
+                <option value="reference">馆内参照</option>
+              </select>
+            </label>
+            <label>原图 <select name="first_key" required></select></label>
+            <label>实测基尖直线长（mm，可空）
+              <input name="first_length" type="number" min=".5" max="6000" step="any">
+            </label>
+          </fieldset>
+          <fieldset id="second-source">
+            <legend>右图，可空</legend>
+            <label>类型
+              <select name="second_kind">
+                <option value="">只测左图</option><option value="trial">合成试片</option>
+                <option value="case">观察稿</option><option value="reference">馆内参照</option>
+              </select>
+            </label>
+            <label>原图 <select name="second_key"></select></label>
+            <label>实测基尖直线长（mm，可空）
+              <input name="second_length" type="number" min=".5" max="6000" step="any">
+            </label>
+          </fieldset>
+        </div>
+        <div class="bar">
+          <label>沿基尖轴的测量位置（%）
+            <input name="stations" type="text" value="10,25,40,50,60,75,90" maxlength="80" required>
+          </label>
+          <button type="submit" class="primary">测量原图</button>
+        </div>
+      </form>
+      <p class="hint">同一图给一个实际长度后可看物理单位。不同图没有实测长度时，仍可按各自基尖轴比例对照。</p>
+    </section>
+
+    <nav id="views" aria-label="测量视图">
+      <button data-view="result" type="button">原图与截面</button>
+      <button data-view="audit" type="button">截面复测</button>
+      <button data-view="overlay" type="button">同轴叠合</button>
+      <button data-view="sheets" type="button">测量单档案</button>
+    </nav>
+
+    <section id="result" class="surface pane" data-pane>
+      <h2>测量证据</h2>
+      <p id="result-empty">先选择原图并测量。</p>
+      <div id="result-body" hidden>
+        <div class="bar">
+          <label>选定截面 <select id="active-section"></select></label>
+          <label class="check"><input type="checkbox" id="mark-all">同时显示其他截面</label>
+          <label class="check"><input type="checkbox" id="plot-veins" checked>显示原脉线</label>
+        </div>
+        <div id="measure-pictures" class="pair"></div>
+        <div id="compare-row"></div>
+        <div class="head">
+          <h3>连续抽样宽度剖面</h3>
+          <button id="width-export" type="button">下载宽度剖面 SVG</button>
+          <label>显示单位
+            <select id="curve-mode">
+              <option value="ratio">相对轴长</option>
+              <option value="mm">毫米</option>
+            </select>
+          </label>
+        </div>
+        <div id="width-curve"></div>
+        <details id="caliper">
+          <summary>在原描图上量两点距离</summary>
+          <div class="bar">
+            <label>描图 <select id="caliper-side"></select></label>
+            <label>第一点 <select id="caliper-first"></select></label>
+            <label>第二点 <select id="caliper-second"></select></label>
+          </div>
+          <div class="bar">
+            <label>下一次点图选择
+              <select id="caliper-which"><option value="first">第一点</option><option value="second">第二点</option></select>
+            </label>
+            <button id="caliper-swap" type="button">交换两点</button>
+            <button id="caliper-axis" type="button">改量基尖长</button>
+          </div>
+          <figure>
+            <figcaption id="caliper-drawing"></figcaption>
+            <svg id="caliper-picture" class="drawing" aria-label="带两点测量线的原图"></svg>
+          </figure>
+          <div id="caliper-info"></div>
+        </details>
+        <form id="store-sheet">
+          <div class="head">
+            <h3>保存此次测量的原图和结果</h3>
+          </div>
+          <label>测量单标题 <input name="title" maxlength="70" required></label>
+          <label>本次用途 <textarea name="purpose" maxlength="360" rows="2"></textarea></label>
+          <button class="primary" type="submit">保存测量单</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="audit" class="surface pane" data-pane hidden>
+      <h2>在轴位附近复测</h2>
+      <p>以当前选择的描图，分别在指定截面和其前后邻近位置取样，查看该区域的宽度是否稳定。</p>
+      <form id="sensitivity" class="bar">
+        <label>原图
+          <select name="side"><option value="first">左图</option><option value="second">右图</option></select>
+        </label>
+        <label>沿轴前后幅度（百分点）
+          <input name="tolerance" type="number" min="0" max="15" value="5" required>
+        </label>
+        <button class="primary" type="submit">生成复测结果</button>
+      </form>
+      <div id="sensitivity-table"></div>
+      <figure id="compare-intervals" hidden>
+        <figcaption id="interval-caption"></figcaption>
+        <svg id="interval-image" class="drawing" aria-label="复测范围在原稿上的区间"></svg>
+      </figure>
+    </section>
+
+    <section id="overlay" class="surface pane" data-pane hidden>
+      <h2>原始轮廓同轴叠合</h2>
+      <p>以各自标注的叶基对齐，将基尖轴摆正。选择毫米时，两张图都需有实测基尖长度。</p>
+      <form class="bar" id="overlay-form">
+        <label>坐标
+          <select name="mode"><option value="ratio">各自基尖长归一</option><option value="mm">换为实际毫米</option></select>
+        </label>
+        <button type="submit" class="primary">叠放当前两图</button>
+      </form>
+      <div id="overlay-live" hidden>
+        <div id="overlay-numbers"></div>
+        <div class="bar">
+          <label>共同轴位 <select id="overlay-station"></select></label>
+          <label class="check"><input type="checkbox" id="overlay-first" checked>左轮廓</label>
+          <label class="check"><input type="checkbox" id="overlay-second" checked>右轮廓</label>
+          <button type="button" id="export-overlay">下载叠合 SVG</button>
+        </div>
+        <div id="overlay-image"></div>
+        <p id="overlay-explanation" role="status"></p>
+        <div id="overlay-rows"></div>
+      </div>
+    </section>
+
+    <section id="sheets" data-pane class="surface pane" hidden>
+      <div class="head">
+        <h2>测量单档案</h2>
+        <button id="reload-sheets" type="button">刷新档案</button>
+      </div>
+      <form class="bar" id="filter">
+        <label>按标题或原图找 <input name="needle" type="search"></label>
+      </form>
+      <div id="sheet-list"></div>
+      <article class="subpanel" id="sheet-detail" hidden>
+        <div class="head">
+          <div><h3 id="sheet-title"></h3><p id="sheet-info"></p></div>
+          <button id="show-saved" type="button">查看记录时的画面</button>
+        </div>
+        <div class="bar downloads">
+          <a id="whole-csv">下载截面 CSV</a>
+          <a id="record-json">下载原图与测量 JSON</a>
+          <a id="print-sheet">下载打印页</a>
+        </div>
+        <div id="sheet-notes"></div>
+        <form id="record-note">
+          <label>记录类别 <select name="category"><option>日常复核</option><option>说明</option><option>重测安排</option></select></label>
+          <label>现场说明 <textarea name="text" maxlength="300" rows="2" required></textarea></label>
+          <button class="primary">添加说明</button>
+          <button type="button" id="remove-sheet">移除测量单</button>
+        </form>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
+
